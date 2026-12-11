@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { lireCache, ecrireCache, initEtatConnexion } from "./offline.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD6MboEuGyk6DkPPdDVMfQReIs7VRPJ6eE",
@@ -114,6 +115,28 @@ function mettreAJourAffichage(newlyReadySet) {
   mettreAJourTempsAttente();
 }
 
+/* --- MODE HORS LIGNE : dernier état connu --- */
+const cacheCommandes = lireCache('commandes');
+if (cacheCommandes && typeof cacheCommandes === 'object' && Object.keys(cacheCommandes).length) {
+  commandesCache = cacheCommandes;
+  Object.keys(commandesCache).forEach((num) => {
+    previousEtats[num] = commandesCache[num] ? commandesCache[num].etat : undefined;
+  });
+  isInitialLoad = false;
+  mettreAJourAffichage();
+}
+
+const cacheTemps = lireCache('temps');
+if (typeof cacheTemps === 'number' && cacheTemps > 0) {
+  tempsParCommande = cacheTemps;
+  mettreAJourTempsAttente();
+}
+
+const cacheBandeau = lireCache('bandeau');
+if (cacheBandeau) appliquerBandeau(cacheBandeau);
+
+initEtatConnexion(db);
+
 onValue(commandesRef, (snapshot) => {
   const newCache = snapshot.val() || {};
   const newlyReadySet = new Set();
@@ -134,6 +157,7 @@ onValue(commandesRef, (snapshot) => {
   isInitialLoad = false;
 
   commandesCache = newCache;
+  if (snapshot.exists()) ecrireCache('commandes', newCache);
   mettreAJourAffichage(newlyReadySet);
 });
 
@@ -141,12 +165,13 @@ onValue(configRef, (snapshot) => {
   const val = snapshot.val();
   if (val !== null && !isNaN(Number(val))) {
     tempsParCommande = Number(val);
+    ecrireCache('temps', tempsParCommande);
     mettreAJourTempsAttente();
   }
 });
 
-onValue(bandeauRef, (snapshot) => {
-  const data = snapshot.val() || {};
+function appliquerBandeau(data) {
+  data = data || {};
   const actif = Boolean(data.actif);
   const texte = typeof data.texte === 'string' ? data.texte.trim() : '';
   const bandeauEl = document.getElementById('bandeau-info');
@@ -160,6 +185,15 @@ onValue(bandeauRef, (snapshot) => {
   } else {
     bandeauEl.style.display = 'none';
   }
+}
+
+onValue(bandeauRef, (snapshot) => {
+  const data = snapshot.val() || {};
+  if (snapshot.exists()) ecrireCache('bandeau', {
+    actif: Boolean(data.actif),
+    texte: typeof data.texte === 'string' ? data.texte : ''
+  });
+  appliquerBandeau(data);
 });
 
 if ('serviceWorker' in navigator) {

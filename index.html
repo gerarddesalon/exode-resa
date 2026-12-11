@@ -274,9 +274,26 @@
       .ticker-bar { min-height: 56px; padding: 10px 0; }
       .ticker-track { font-size: 1.15rem; }
     }
+    .offline-banner {
+      position: sticky;
+      top: 0;
+      z-index: 9999;
+      padding: 8px 14px;
+      background: #1A1412;
+      color: #FFFDF8;
+      font-size: 0.9rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    .offline-banner[hidden] { display: none; }
+
   </style>
 </head>
 <body>
+
+  <div id="offline-banner" class="offline-banner" role="status" aria-live="polite" hidden>Pas de connexion</div>
 
   <header class="header-pub">
     <div class="brand-group">

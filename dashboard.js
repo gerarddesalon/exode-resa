@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { lireCache, ecrireCache, initEtatConnexion } from "./offline.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD6MboEuGyk6DkPPdDVMfQReIs7VRPJ6eE",
@@ -109,6 +110,7 @@ onValue(configRef, (snapshot) => {
   const val = snapshot.val();
   if (val !== null && !isNaN(Number(val))) {
     tempsParCommande = Number(val);
+    ecrireCache('temps', tempsParCommande);
     document.getElementById('inputTempsPrep').value = tempsParCommande;
     actualiserPreviewAttente();
   }
@@ -213,8 +215,8 @@ function renderBandeauList() {
   });
 }
 
-onValue(bandeauRef, (snapshot) => {
-  const data = snapshot.val() || {};
+function appliquerBandeauDashboard(data) {
+  data = data || {};
   const actif = Boolean(data.actif);
   const texte = typeof data.texte === 'string' ? data.texte.trim() : '';
   const messages = Array.isArray(data.messages)
@@ -229,6 +231,16 @@ onValue(bandeauRef, (snapshot) => {
   toggleBandeau.checked = actif && Boolean(texte);
   majBadgeBandeau(actif, texte);
   renderBandeauList();
+}
+
+onValue(bandeauRef, (snapshot) => {
+  const data = snapshot.val() || {};
+  if (snapshot.exists()) ecrireCache('bandeau', {
+    actif: Boolean(data.actif),
+    texte: typeof data.texte === 'string' ? data.texte : '',
+    messages: Array.isArray(data.messages) ? data.messages : []
+  });
+  appliquerBandeauDashboard(data);
 });
 
 document.getElementById('btnSaveBandeau').addEventListener('click', () => {
@@ -330,8 +342,7 @@ function formaterHeureMaj(timestamp) {
 }
 
 /* --- GESTION DES COMMANDES KANBAN --- */
-onValue(commandesRef, (snapshot) => {
-  commandesCache = snapshot.val() || {};
+function renderCommandes() {
   const colNon = document.getElementById('col-non');
   const colPrep = document.getElementById('col-prep');
   const colPrete = document.getElementById('col-prete');
@@ -387,6 +398,31 @@ onValue(commandesRef, (snapshot) => {
   document.getElementById('tab-count-prete').innerText = cPrete;
   appliquerFiltreMobile();
   actualiserPreviewAttente();
+}
+
+/* --- MODE HORS LIGNE : dernier état connu --- */
+const cacheCommandes = lireCache('commandes');
+if (cacheCommandes && typeof cacheCommandes === 'object' && Object.keys(cacheCommandes).length) {
+  commandesCache = cacheCommandes;
+  renderCommandes();
+}
+
+const cacheTemps = lireCache('temps');
+if (typeof cacheTemps === 'number' && cacheTemps > 0) {
+  tempsParCommande = cacheTemps;
+  document.getElementById('inputTempsPrep').value = tempsParCommande;
+  actualiserPreviewAttente();
+}
+
+const cacheBandeau = lireCache('bandeau');
+if (cacheBandeau) appliquerBandeauDashboard(cacheBandeau);
+
+initEtatConnexion(db);
+
+onValue(commandesRef, (snapshot) => {
+  commandesCache = snapshot.val() || {};
+  if (snapshot.exists()) ecrireCache('commandes', commandesCache);
+  renderCommandes();
 });
 
 function ajouterCommande() {

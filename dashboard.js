@@ -1,6 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getDatabase, ref, set, remove, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
-import { lireCache, ecrireCache, initEtatConnexion } from "./offline.js";
+import { lireCache, ecrireCache, initEtatConnexion, estConnecte, ajouterOperation, retirerOperation, lireFileAttente, majBandeau } from "./offline.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD6MboEuGyk6DkPPdDVMfQReIs7VRPJ6eE",
@@ -162,13 +162,34 @@ function sauvegarderBandeau(nextActif, nextTexte, nextMessages, feedback) {
     messages: nextMessages,
     agent: currentAgent
   };
+  const appliquerEnLocal = () => {
+    bandeauState = { actif: payload.actif, texte: payload.texte, messages: payload.messages };
+    toggleBandeau.checked = payload.actif && Boolean(payload.texte);
+    majBadgeBandeau(payload.actif, payload.texte);
+    renderBandeauList();
+    ecrireCache('bandeau', { actif: payload.actif, texte: payload.texte, messages: payload.messages });
+    if (feedback) afficherMsgBandeau(feedback + ' — sera synchronisé');
+    majBandeau();
+  };
+
+  if (!navigator.onLine || !estConnecte()) {
+    appliquerEnLocal();
+    ajouterOperation({ type: 'bandeau', payload });
+    return;
+  }
+
   set(bandeauRef, payload)
     .then(() => {
       document.getElementById('dash-err').innerText = '';
       if (feedback) afficherMsgBandeau(feedback);
     })
-    .catch(() => {
-      document.getElementById('dash-err').innerText = "Accès refusé pour modifier le bandeau (vérifiez les règles Firebase).";
+    .catch((error) => {
+      if (error && error.code === 'PERMISSION_DENIED') {
+        document.getElementById('dash-err').innerText = "Accès refusé pour modifier le bandeau (vérifiez les règles Firebase).";
+        return;
+      }
+      appliquerEnLocal();
+      ajouterOperation({ type: 'bandeau', payload });
     });
 }
 
@@ -343,6 +364,9 @@ function formaterHeureMaj(timestamp) {
 
 /* --- GESTION DES COMMANDES KANBAN --- */
 function renderCommandes() {
+  const numsEnAttente = new Set(
+    lireFileAttente().filter((op) => op.type === 'etat').map((op) => String(op.num))
+  );
   const colNon = document.getElementById('col-non');
   const colPrep = document.getElementById('col-prep');
   const colPrete = document.getElementById('col-prete');
@@ -361,6 +385,7 @@ function renderCommandes() {
         <div>
           <div class="cmd-num">#${num}</div>
           <div class="cmd-meta">${formaterHeureMaj(cmd.updatedAt)}</div>
+          ${numsEnAttente.has(String(num)) ? '<span class="cmd-pending">en attente</span>' : ''}
         </div>
         <button class="btn-remove" data-num="${num}" title="Retirer du panneau">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -417,7 +442,7 @@ if (typeof cacheTemps === 'number' && cacheTemps > 0) {
 const cacheBandeau = lireCache('bandeau');
 if (cacheBandeau) appliquerBandeauDashboard(cacheBandeau);
 
-initEtatConnexion(db);
+initEtatConnexion(db, { surConnexion: rejouerFileAttente });
 
 onValue(commandesRef, (snapshot) => {
   commandesCache = snapshot.val() || {};
@@ -437,18 +462,90 @@ function ajouterCommande() {
 document.getElementById('btnAjouter').addEventListener('click', ajouterCommande);
 document.getElementById('numCmd').addEventListener('keyup', (e) => { if (e.key === 'Enter') ajouterCommande(); });
 
+function appliquerLocalement(num, payload) {
+  if (payload) {
+    commandesCache[num] = payload;
+  } else {
+    delete commandesCache[num];
+  }
+  ecrireCache('commandes', commandesCache);
+  renderCommandes();
+  majBandeau();
+}
+
 function changerEtat(num, etat) {
-  set(ref(db, 'commandes/' + num), { etat, agent: currentAgent, updatedAt: Date.now() })
+  const payload = { etat, agent: currentAgent, updatedAt: Date.now() };
+
+  if (!navigator.onLine || !estConnecte()) {
+    appliquerLocalement(num, payload);
+    ajouterOperation({ type: 'etat', num, payload });
+    majBandeau();
+    return;
+  }
+
+  set(ref(db, 'commandes/' + num), payload)
     .then(() => { document.getElementById('dash-err').innerText = ''; })
-    .catch(() => {
-      document.getElementById('dash-err').innerText = "Accès refusé : votre clé d'agent n'est pas reconnue.";
+    .catch((error) => {
+      if (error && error.code === 'PERMISSION_DENIED') {
+        document.getElementById('dash-err').innerText = "Accès refusé : votre clé d'agent n'est pas reconnue.";
+        return;
+      }
+      appliquerLocalement(num, payload);
+      ajouterOperation({ type: 'etat', num, payload });
+      majBandeau();
     });
 }
 
 function retirerDuPanneau(num) {
+  if (!navigator.onLine || !estConnecte()) {
+    appliquerLocalement(num, null);
+    ajouterOperation({ type: 'retirer', num });
+    majBandeau();
+    return;
+  }
+
   remove(ref(db, 'commandes/' + num))
     .then(() => { document.getElementById('dash-err').innerText = ''; })
-    .catch(() => {
-      document.getElementById('dash-err').innerText = "Accès refusé : impossible de retirer cette commande.";
+    .catch((error) => {
+      if (error && error.code === 'PERMISSION_DENIED') {
+        document.getElementById('dash-err').innerText = "Accès refusé : impossible de retirer cette commande.";
+        return;
+      }
+      appliquerLocalement(num, null);
+      ajouterOperation({ type: 'retirer', num });
+      majBandeau();
     });
 }
+
+/* --- Rejeu des actions faites hors ligne --- */
+async function rejouerFileAttente() {
+  if (!navigator.onLine) return;
+  const ops = lireFileAttente();
+  if (!ops.length) return;
+
+  for (const op of ops) {
+    try {
+      if (op.type === 'etat') {
+        await set(ref(db, 'commandes/' + op.num), op.payload);
+      } else if (op.type === 'retirer') {
+        await remove(ref(db, 'commandes/' + op.num));
+      } else if (op.type === 'bandeau') {
+        await set(bandeauRef, op.payload);
+      }
+      retirerOperation(op.id);
+      majBandeau();
+    } catch (error) {
+      if (error && error.code === 'PERMISSION_DENIED') {
+        // Action refusée par les règles : inutile de la garder
+        retirerOperation(op.id);
+        majBandeau();
+        continue;
+      }
+      // Réseau encore instable : on garde le reste pour le prochain essai
+      break;
+    }
+  }
+}
+
+window.addEventListener('online', rejouerFileAttente);
+rejouerFileAttente();

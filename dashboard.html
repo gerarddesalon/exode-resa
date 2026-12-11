@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://*.googleapis.com; frame-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#E8531E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Exode Dash">
+  <title>Exode — Dashboard Préparateur</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sand: #F5F1EA;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #FAF7F2;
+      --border-subtle: #E4DDD1;
+      --border-strong: #CFC4B2;
+      --ink-dark: #1A1412;
+      --ink-muted: #6B5D54;
+      --exode-flame: #E8531E;
+      --exode-flame-hover: #D44715;
+      --exode-amber: #F59E0B;
+      --exode-water: #0D9488;
+      --exode-water-dark: #0F766E;
+      --shadow-sm: 0 1px 2px rgba(26, 20, 18, 0.05);
+      --shadow-card: 0 2px 6px rgba(26, 20, 18, 0.04), 0 8px 20px rgba(26, 20, 18, 0.04);
+      --ring-flame: 0 0 0 3px rgba(232, 83, 30, 0.16);
+      --ring-water: 0 0 0 3px rgba(13, 148, 136, 0.18);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg-sand);
+      background-image:
+        radial-gradient(circle at 8% 8%, rgba(232, 83, 30, 0.06) 0%, transparent 40%),
+        radial-gradient(circle at 92% 92%, rgba(13, 148, 136, 0.06) 0%, transparent 40%);
+      color: var(--ink-dark);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ÉCRAN DE CONNEXION AGENT */
+    #vue-login {
+      display: none;
+      min-height: 100vh;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .login-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 40px 32px;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 410px;
+      text-align: center;
+      box-shadow: var(--shadow-card);
+    }
+    .login-icon {
+      width: 54px;
+      height: 54px;
+      background: var(--exode-flame);
+      color: #fff;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 18px auto;
+      font-size: 1.5rem;
+      box-shadow: 0 6px 14px rgba(232, 83, 30, 0.25);
+    }
+    .login-box h2 { margin-bottom: 4px; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.4px; }
+    .login-box .subtitle {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      color: var(--exode-flame);
+      font-size: 1.2rem;
+      margin-bottom: 16px;
+    }
+    .login-box p.desc { color: var(--ink-muted); margin-bottom: 22px; font-size: 0.9rem; line-height: 1.45; }
+    .login-box input {
+      width: 100%;
+      padding: 14px;
+      font-size: 1.35rem;
+      text-align: center;
+      letter-spacing: 6px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink-dark);
+      font-weight: 800;
+      margin-bottom: 16px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .login-box input:focus {
+      background: var(--bg-surface);
+      border-color: var(--exode-flame);
+      box-shadow: var(--ring-flame);
+    }
+    .login-box button {
+      width: 100%;
+      padding: 14px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 12px;
+      background: var(--exode-flame);
+      color: white;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .login-box button:hover { background: var(--exode-flame-hover); }
+    .login-box button:active { transform: scale(0.99); }
+    .login-box button:disabled { background: #9ca3af; cursor: wait; }
+    .link-ecran-direct {
+      display: inline-block;
+      margin-top: 20px;
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+    .link-ecran-direct:hover { color: var(--exode-flame); text-decoration: underline; }
+
+    /* DASHBOARD PRÉPARATEUR */
+    #vue-dashboard { display: none; min-height: 100vh; flex-direction: column; }
+    .topbar {
+      background: var(--bg-surface);
+      padding: 14px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-sm);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 12px; }
+    .topbar-logo {
+      width: 36px;
+      height: 36px;
+      background: var(--exode-flame);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-size: 1.1rem;
+    }
+    .topbar-left h2 { font-size: 1.18rem; font-weight: 800; letter-spacing: -0.3px; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .agent-pill {
+      background: #ECFDF5;
+      border: 1px solid #A7F3D0;
+      color: var(--exode-water-dark);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+    .btn-panneau {
+      background: var(--exode-flame);
+      color: #ffffff;
+      border: none;
+      padding: 9px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.88rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: background 0.15s;
+    }
+    .btn-panneau:hover { background: var(--exode-flame-hover); }
+    .kbd-hint {
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .btn-logout {
+      background: var(--bg-subtle);
+      color: var(--ink-muted);
+      border: 1px solid var(--border-subtle);
+      padding: 9px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s;
+    }
+    .btn-logout:hover { background: #FEF2F2; color: #B91C1C; border-color: #FECACA; }
+
+    /* WORKSPACE PRINCIPAL */
+    .dashboard-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 310px;
+      gap: 22px;
+      padding: 22px 28px 28px;
+      flex: 1;
+      align-items: start;
+    }
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      min-width: 0;
+    }
+    .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    @media (max-width: 1120px) {
+      .dashboard-shell { grid-template-columns: 1fr; padding: 16px; }
+    }
+
+    /* CARTES DE CONTRÔLE */
+    .control-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      padding: 18px 20px;
+      border-radius: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+    .control-card-orders {
+      padding: 20px 24px;
+    }
+    .control-card-info {
+      padding: 15px 16px;
+      gap: 10px;
+    }
+    .control-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--ink-muted);
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .control-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+    .control-row input, .control-row select {
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink-dark);
+      font-size: 0.94rem;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+    }
+    .control-row input:focus, .control-row select:focus {
+      background: var(--bg-surface);
+      border-color: var(--exode-water);
+      box-shadow: var(--ring-water);
+    }
+    .control-row input[type="text"] { flex: 1; min-width: 140px; }
+    .control-row input[type="number"] { width: 82px; text-align: center; font-variant-numeric: tabular-nums; }
+
+    /* Contrôle des commandes agrandi */
+    .control-card-orders .control-row input[type="text"] {
+      padding: 13px 16px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+    .control-card-orders .control-row select {
+      padding: 13px 14px;
+      font-size: 0.96rem;
+    }
+    .btn-add {
+      padding: 13px 24px;
+      background: var(--exode-water);
+      color: white;
+      font-weight: 700;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.98rem;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-add:hover { background: var(--exode-water-dark); }
+    .btn-add:active { transform: scale(0.99); }
+
+    .btn-save-time {
+      padding: 10px 16px;
+      background: var(--exode-flame);
+      color: #fff;
+      border: none;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: background 0.15s;
+    }
+    .btn-save-time:hover { background: var(--exode-flame-hover); }
+
+    .estimation-badge {
+      background: #FFF4E5;
+      color: #C2410C;
+      border: 1px solid #FED7AA;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    /* CONTRÔLE DES INFOS (BANDEAU TV COMPACT À DROITE) */
+    .info-header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .bandeau-badge-off {
+      background: #F3F4F6;
+      color: var(--ink-muted);
+      border-color: #E5E7EB;
+    }
+    .bandeau-badge-live {
+      background: #ECFDF5;
+      color: var(--exode-water-dark);
+      border-color: #A7F3D0;
+    }
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 40px;
+      height: 22px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #D1D5DB;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 16px;
+      height: 16px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s;
+    }
+    .switch input:checked + .switch-slider { background: var(--exode-water); }
+    .switch input:checked + .switch-slider::before { transform: translateX(18px); }
+
+    .bandeau-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+    .bandeau-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle);
+      cursor: pointer;
+      transition: all 0.15s;
+      text-align: left;
+    }
+    .bandeau-item:hover {
+      border-color: var(--border-strong);
+      background: #F3ECE0;
+    }
+    .bandeau-item.active {
+      border-color: var(--exode-water);
+      background: #F0FDFA;
+    }
+    .bandeau-radio {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .bandeau-item.active .bandeau-radio {
+      border-color: var(--exode-water);
+    }
+    .bandeau-item.active .bandeau-radio::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--exode-water);
+    }
+    .bandeau-item-text {
+      flex: 1;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-dark);
+      line-height: 1.3;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .bandeau-item-del {
+      background: transparent;
+      border: none;
+      color: var(--ink-muted);
+      font-size: 1rem;
+      line-height: 1;
+      padding: 2px 5px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.15s;
+    }
+    .bandeau-item-del:hover {
+      background: #FEE2E2;
+      color: #B91C1C;
+    }
+    .bandeau-add-row {
+      display: flex;
+      gap: 6px;
+    }
+    .bandeau-add-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 10px;
+      font-size: 0.84rem;
+      border-radius: 9px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--ink-dark);
+      font-weight: 600;
+      outline: none;
+    }
+    .bandeau-add-row input:focus {
+      background: var(--bg-surface);
+      border-color: var(--exode-water);
+      box-shadow: var(--ring-water);
+    }
+    .btn-bandeau-add {
+      padding: 8px 12px;
+      background: var(--ink-dark);
+      color: #fff;
+      border: none;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: opacity 0.15s;
+    }
+    .btn-bandeau-add:hover { opacity: 0.88; }
+
+    /* COLONNES KANBAN (PLUS GRANDES ET ERGONOMIQUES) */
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    @media (max-width: 860px) { .board { grid-template-columns: 1fr; } }
+
+    .board-col {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-top: 4px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: var(--shadow-card);
+      min-height: 240px;
+    }
+    .board-col.col-prep-wrap { border-top-color: var(--exode-flame); }
+    .board-col.col-prete-wrap { border-top-color: var(--exode-water); }
+
+    .col-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-subtle);
+      font-weight: 800;
+      font-size: 0.98rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .count {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      color: var(--ink-dark);
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .col-empty {
+      color: var(--ink-muted);
+      font-size: 0.86rem;
+      font-weight: 500;
+      text-align: center;
+      padding: 28px 12px;
+      border: 1px dashed var(--border-subtle);
+      border-radius: 12px;
+    }
+
+    /* CARTES DE COMMANDE */
+    .cmd-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .cmd-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-sm);
+    }
+    .card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .cmd-num {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.5px;
+    }
+    .cmd-meta { font-size: 0.78rem; color: var(--ink-muted); font-weight: 600; margin-top: 5px; }
+
+    .btn-remove {
+      background: transparent;
+      color: #B91C1C;
+      border: 1px solid #FECACA;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .btn-remove:hover { background: #EF4444; color: #fff; border-color: #EF4444; }
+
+    .card-actions { display: flex; gap: 8px; }
+    .btn-step {
+      flex: 1;
+      padding: 10px 10px;
+      border: none;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.84rem;
+      transition: filter 0.15s, transform 0.1s;
+    }
+    .btn-step:hover { filter: brightness(0.94); }
+    .btn-step:active { transform: scale(0.98); }
+    .step-prep { background: var(--exode-flame); color: #fff; }
+    .step-prete { background: var(--exode-water); color: #fff; }
+    .step-non { background: #E5E7EB; color: var(--ink-dark); }
+
+    /* BOUTON INSTALLER L'APPLICATION (PWA) */
+    .btn-install {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #ECFDF5;
+      color: var(--exode-water-dark);
+      border: 1px solid #A7F3D0;
+      padding: 9px 13px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.84rem;
+      font-weight: 700;
+      transition: all 0.15s;
+    }
+    .btn-install:hover { background: #D1FAE5; }
+    .btn-install.visible { display: inline-flex; }
+    .btn-install-login {
+      width: 100%;
+      margin-top: 12px;
+      background: #ECFDF5 !important;
+      color: var(--exode-water-dark) !important;
+      border: 1px solid #A7F3D0 !important;
+    }
+
+    /* ONGLETS KANBAN MOBILE */
+    .mobile-col-tabs {
+      display: none;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+      -webkit-overflow-scrolling: touch;
+    }
+    .mobile-tab {
+      flex: 1 0 auto;
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--ink-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    .mobile-tab.active {
+      background: var(--ink-dark);
+      color: #fff;
+      border-color: var(--ink-dark);
+    }
+
+    /* RESPONSIVE MOBILE */
+    @media (max-width: 860px) {
+      .mobile-col-tabs { display: flex; }
+      .board-col { min-height: auto; }
+      .board-col.mobile-hidden { display: none; }
+      .col-empty { padding: 16px 10px; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 14px; gap: 10px; }
+      .topbar-left { width: 100%; justify-content: space-between; }
+      .topbar-left h2 { font-size: 1.05rem; }
+      .agent-pill { font-size: 0.74rem; padding: 4px 10px; }
+      .topbar-right { width: 100%; display: flex; gap: 8px; flex-wrap: wrap; }
+      .btn-panneau, .btn-logout, .btn-install {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 42px;
+        padding: 9px 12px;
+        font-size: 0.84rem;
+      }
+      .kbd-hint { display: none; }
+
+      .dashboard-shell { padding: 12px 12px 24px; gap: 14px; }
+      .main-col { gap: 14px; }
+      .control-card, .control-card-orders, .control-card-info {
+        padding: 14px;
+        border-radius: 14px;
+      }
+      .control-row input,
+      .control-row select,
+      .control-card-orders .control-row input[type="text"],
+      .control-card-orders .control-row select,
+      .bandeau-add-row input,
+      .login-box input {
+        font-size: 16px;
+      }
+      .control-card-orders .control-row input[type="text"] {
+        flex: 1 1 100%;
+        width: 100%;
+        padding: 12px 14px;
+      }
+      .control-card-orders .control-row select {
+        flex: 1 1 130px;
+        min-height: 46px;
+        padding: 10px 12px;
+      }
+      .control-card-orders .btn-add {
+        flex: 1 1 120px;
+        min-height: 46px;
+        padding: 10px 16px;
+      }
+      .board { gap: 12px; }
+      .board-col { padding: 14px; border-radius: 14px; gap: 10px; }
+      .cmd-card { padding: 13px; gap: 12px; }
+      .cmd-num { font-size: 1.75rem; }
+      .card-actions { flex-wrap: wrap; }
+      .btn-step { min-height: 44px; padding: 10px 8px; font-size: 0.85rem; }
+      .bandeau-list { max-height: 170px; }
+      .login-box { padding: 28px 20px; border-radius: 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. CONNEXION AGENT -->
+  <div id="vue-login">
+    <div class="login-box">
+      <div class="login-icon">🔥</div>
+      <h2>Espace Équipe Exode</h2>
+      <div class="subtitle">Du désert à la source</div>
+      <p class="desc">Saisissez votre clé d'agent pour accéder au dashboard de la buvette</p>
+      <input type="password" id="inputLoginCode" placeholder="••••">
+      <button id="btnConnecter">Ouvrir le Dashboard</button>
+      <button type="button" class="btn-install btn-install-login" id="btnInstallerLogin">📲 Installer l'application</button>
+      <p id="login-err" style="color: #DC2626; font-weight: 700; margin-top: 14px; margin-bottom: 0; font-size: 0.9rem;"></p>
+      <a class="link-ecran-direct" href="index.html">Ouvrir le panneau d'affichage public (Ctrl+P) →</a>
+    </div>
+  </div>
+
+  <!-- 2. DASHBOARD AGENT -->
+  <div id="vue-dashboard">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div style="display:flex; align-items:center; gap:10px;">
+          <div class="topbar-logo">🔥</div>
+          <h2>Dashboard Exode</h2>
+        </div>
+        <span class="agent-pill" id="badge-agent">Agent connecté</span>
+      </div>
+      <div class="topbar-right">
+        <button type="button" class="btn-install" id="btnInstallerApp">📲 Installer l'app</button>
+        <a class="btn-panneau" href="index.html">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"></rect><line x1="8" y1="21" x2="16" y2="21"></line><line x1="12" y1="17" x2="12" y2="21"></line>
+          </svg>
+          Panneau d'affichage
+          <kbd class="kbd-hint">Ctrl+P</kbd>
+        </a>
+        <button class="btn-logout" id="btnDeconnecter">Déconnexion</button>
+      </div>
+    </header>
+
+    <div class="dashboard-shell">
+      <!-- COLONNE PRINCIPALE : CONTRÔLE DES COMMANDES -->
+      <div class="main-col">
+        <!-- Bloc Ajout de commande -->
+        <div class="control-card control-card-orders">
+          <div class="control-title"><span>Nouvelle commande</span></div>
+          <div class="control-row">
+            <input type="text" id="numCmd" inputmode="numeric" placeholder="N° commande (ex: 105)">
+            <select id="etatCmd">
+              <option value="Non traitée">Non traitée</option>
+              <option value="En préparation" selected>En préparation</option>
+              <option value="Prête">Prête</option>
+            </select>
+            <button class="btn-add" id="btnAjouter">+ Ajouter</button>
+          </div>
+          <span id="dash-err" style="color: #DC2626; font-weight: 700; font-size: 0.85rem;"></span>
+        </div>
+
+        <!-- Filtres rapides mobile -->
+        <div class="mobile-col-tabs" id="mobileColTabs">
+          <button type="button" class="mobile-tab active" data-filter="all">Toutes</button>
+          <button type="button" class="mobile-tab" data-filter="non">Non traitées (<span id="tab-count-non">0</span>)</button>
+          <button type="button" class="mobile-tab" data-filter="prep">En prép. (<span id="tab-count-prep">0</span>)</button>
+          <button type="button" class="mobile-tab" data-filter="prete">Prêtes (<span id="tab-count-prete">0</span>)</button>
+        </div>
+
+        <!-- Colonnes Kanban -->
+        <main class="board">
+          <div class="board-col" data-col="non">
+            <div class="col-header" style="color: var(--ink-muted);">
+              <span>Non traitées</span>
+              <span class="count" id="count-non">0</span>
+            </div>
+            <div id="col-non" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+          <div class="board-col col-prep-wrap" data-col="prep">
+            <div class="col-header" style="color: var(--exode-flame);">
+              <span>En préparation</span>
+              <span class="count" id="count-prep">0</span>
+            </div>
+            <div id="col-prep" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+
+          <div class="board-col col-prete-wrap" data-col="prete">
+            <div class="col-header" style="color: var(--exode-water-dark);">
+              <span>Prêtes à la source</span>
+              <span class="count" id="count-prete">0</span>
+            </div>
+            <div id="col-prete" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </div>
+        </main>
+      </div>
+
+      <!-- COLONNE DROITE : TEMPS EN HAUT + CONTRÔLE DES INFOS EN DESSOUS -->
+      <aside class="side-col">
+        <!-- Bloc Réglage du temps par personne (en haut à droite) -->
+        <div class="control-card">
+          <div class="control-title">
+            <span>Temps de prép. / commande</span>
+            <span class="estimation-badge" id="preview-attente">Attente affichée : masquée (0 en file)</span>
+          </div>
+          <div class="control-row">
+            <input type="number" id="inputTempsPrep" min="1" max="120" value="3">
+            <span style="color: var(--ink-dark); font-size: 0.92rem; font-weight: 700;">min / pers.</span>
+            <button class="btn-save-time" id="btnSaveTemps">Appliquer</button>
+          </div>
+          <span id="time-msg" style="color: var(--exode-water-dark); font-weight: 700; font-size: 0.82rem;"></span>
+        </div>
+
+        <!-- Bloc Bandeau défilant compact (switcher de messages) -->
+        <div class="control-card control-card-info">
+          <div class="control-title">
+            <span>Bandeau d'infos</span>
+            <div class="info-header-right">
+              <span class="estimation-badge bandeau-badge-off" id="status-bandeau">Masqué</span>
+              <label class="switch" title="Afficher ou masquer le bandeau sur l'écran public">
+                <input type="checkbox" id="toggleBandeau">
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="bandeau-list" id="bandeau-list"></div>
+
+          <div class="bandeau-add-row">
+            <input type="text" id="inputBandeau" placeholder="Nouveau message...">
+            <button class="btn-bandeau-add" id="btnSaveBandeau">+ Publier</button>
+          </div>
+          <span id="bandeau-msg" style="color: var(--exode-water-dark); font-weight: 700; font-size: 0.8rem;"></span>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- SCRIPT FIREBASE TEMPS RÉEL -->
+  <script type="module" src="./dashboard.js"></script>
+</body>
+</html>

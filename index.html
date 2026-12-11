@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://www.gstatic.com https://*.firebasedatabase.app https://*.firebaseio.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://*.firebasedatabase.app wss://*.firebasedatabase.app https://*.firebaseio.com wss://*.firebaseio.com https://www.gstatic.com https://*.googleapis.com; frame-src 'self' https://*.firebasedatabase.app https://*.firebaseio.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self';">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#E8531E">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Exode Écran">
+  <title>Exode — Suivi des Commandes</title>
+  <link rel="manifest" href="manifest-ecran.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-sand: #F7F1E5;
+      --bg-cream: #FFFDF8;
+      --ink-dark: #1A1412;
+      --ink-muted: #6B5D54;
+      --exode-flame: #E8531E;
+      --exode-amber: #F59E0B;
+      --exode-water: #0D9488;
+      --exode-water-dark: #0F766E;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif; }
+    body {
+      background-color: var(--bg-sand);
+      background-image:
+        radial-gradient(circle at 12% 15%, rgba(232, 83, 30, 0.12) 0%, transparent 45%),
+        radial-gradient(circle at 88% 85%, rgba(13, 148, 136, 0.12) 0%, transparent 45%);
+      color: var(--ink-dark);
+      min-height: 100dvh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* En-tête Exode avec Temps d'attente */
+    .header-pub {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 20px 36px;
+      background: var(--bg-cream);
+      border-bottom: 2px solid var(--ink-dark);
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .flame-badge {
+      width: 44px;
+      height: 44px;
+      background: var(--exode-flame);
+      border: 2px solid var(--ink-dark);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      box-shadow: 3px 3px 0px var(--ink-dark);
+      font-size: 1.35rem;
+    }
+    .brand-title {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-transform: uppercase;
+      color: var(--ink-dark);
+      line-height: 1;
+    }
+    .brand-sub {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--exode-flame);
+      margin-top: 2px;
+    }
+
+    .wait-time-box {
+      display: none;
+      align-items: center;
+      gap: 14px;
+      background: #FFF4E5;
+      border: 2px solid var(--ink-dark);
+      padding: 10px 22px;
+      border-radius: 999px;
+      box-shadow: 4px 4px 0px var(--ink-dark);
+    }
+    .wait-icon {
+      color: var(--exode-flame);
+      display: flex;
+      align-items: center;
+    }
+    .wait-label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: var(--ink-muted);
+      font-weight: 800;
+    }
+    .wait-value {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--exode-flame);
+    }
+
+    /* Colonnes principales */
+    #vue-ecran {
+      display: flex;
+      flex: 1;
+      padding: 28px 36px;
+      gap: 28px;
+    }
+    .colonne-pub {
+      flex: 1;
+      background: var(--bg-cream);
+      border: 2.5px solid var(--ink-dark);
+      border-radius: 24px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 8px 8px 0px var(--ink-dark);
+    }
+    .col-title-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 28px;
+      border-bottom: 2px dashed rgba(26, 20, 18, 0.2);
+    }
+    .status-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--ink-dark);
+    }
+    .prep .status-dot {
+      background: var(--exode-flame);
+      animation: pulse 2s infinite;
+    }
+    .prete .status-dot {
+      background: var(--exode-water);
+    }
+    .colonne-pub h1 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .prep h1 { color: var(--exode-flame); }
+    .prete h1 { color: var(--exode-water-dark); }
+
+    .grille-pub {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      justify-content: center;
+      align-content: flex-start;
+    }
+    .badge-pub {
+      font-size: 3.1rem;
+      font-weight: 800;
+      padding: 16px 34px;
+      border-radius: 18px;
+      background: var(--bg-sand);
+      border: 2.5px solid var(--ink-dark);
+      color: var(--ink-dark);
+      box-shadow: 5px 5px 0px var(--ink-dark);
+      animation: popIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .prete .badge-pub {
+      background: var(--exode-water);
+      color: #ffffff;
+      border: 2.5px solid var(--ink-dark);
+      box-shadow: 5px 5px 0px var(--ink-dark);
+    }
+    .prete .badge-pub.is-blinking {
+      animation: blinkReady 0.6s ease-in-out 7;
+    }
+
+    .empty-msg {
+      font-family: 'Instrument Serif', Georgia, serif;
+      font-style: italic;
+      color: var(--ink-muted);
+      font-size: 1.45rem;
+      margin-top: 40px;
+      text-align: center;
+      width: 100%;
+    }
+
+    .btn-retour-dash {
+      display: none;
+    }
+
+    /* Bandeau défilant d'information (style flash info TV) */
+    .ticker-bar {
+      display: none;
+      align-items: center;
+      background: linear-gradient(90deg, #1A1412 0%, #261D19 50%, #1A1412 100%);
+      color: #FFFDF8;
+      border-top: 4px solid var(--exode-flame);
+      box-shadow: 0 -6px 24px rgba(26, 20, 18, 0.25);
+      overflow: hidden;
+      min-height: 82px;
+      padding: 16px 0;
+    }
+    .ticker-track-wrap {
+      flex: 1;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker-track {
+      display: inline-block;
+      padding-left: 100%;
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      color: #FFFDF8;
+      animation: tickerScroll var(--ticker-duration, 18s) linear infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.25); }
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    @keyframes blinkReady {
+      0%, 100% {
+        background: var(--exode-water);
+        color: #ffffff;
+        transform: scale(1);
+        box-shadow: 5px 5px 0px var(--ink-dark);
+      }
+      50% {
+        background: var(--exode-amber);
+        color: var(--ink-dark);
+        transform: scale(1.08);
+        box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.45), 5px 5px 0px var(--ink-dark);
+      }
+    }
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
+    @media (max-width: 768px) {
+      .header-pub { padding: 14px 16px; justify-content: center; text-align: center; gap: 12px; }
+      .brand-title { font-size: 1.35rem; }
+      .flame-badge { width: 38px; height: 38px; font-size: 1.15rem; }
+      .wait-time-box { padding: 8px 16px; width: 100%; justify-content: center; }
+      #vue-ecran { flex-direction: column; padding: 14px; gap: 16px; }
+      .colonne-pub { padding: 16px; border-radius: 18px; box-shadow: 4px 4px 0px var(--ink-dark); }
+      .col-title-wrap { padding-bottom: 12px; margin-bottom: 16px; }
+      .colonne-pub h1 { font-size: 1.3rem; }
+      .grille-pub { gap: 12px; }
+      .badge-pub { font-size: 1.9rem; padding: 10px 20px; border-radius: 14px; }
+      .empty-msg { font-size: 1.2rem; margin: 18px 0; }
+      .ticker-bar { min-height: 56px; padding: 10px 0; }
+      .ticker-track { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header-pub">
+    <div class="brand-group">
+      <div class="flame-badge">🔥</div>
+      <div>
+        <div class="brand-title">Commandes</div>
+        <div class="brand-sub">« Va, mange et bois, car Dieu prend plaisir à ce que tu fais. » Ecclésiaste 9, 7</div>
+      </div>
+    </div>
+
+    <div class="wait-time-box" id="wait-time-box">
+      <div class="wait-icon">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+      <div>
+        <div class="wait-label">Temps d'attente estimé</div>
+        <div class="wait-value" id="temps-attente"></div>
+      </div>
+    </div>
+  </header>
+
+  <main id="vue-ecran">
+    <section class="colonne-pub prep">
+      <div class="col-title-wrap">
+        <span class="status-dot"></span>
+        <h1>En préparation</h1>
+      </div>
+      <div id="liste-prep" class="grille-pub"></div>
+    </section>
+
+    <section class="colonne-pub prete">
+      <div class="col-title-wrap">
+        <span class="status-dot"></span>
+        <h1>Prête à la source</h1>
+      </div>
+      <div id="liste-prete" class="grille-pub"></div>
+    </section>
+  </main>
+
+  <aside id="bandeau-info" class="ticker-bar" aria-live="polite">
+    <div class="ticker-track-wrap">
+      <div class="ticker-track" id="bandeau-texte"></div>
+    </div>
+  </aside>
+
+  <a class="btn-retour-dash" id="btn-retour-dash" href="dashboard.html" tabindex="-1" aria-hidden="true">← Dashboard</a>
+
+  <script type="module" src="./ecran.js"></script>
+</body>
+</html>

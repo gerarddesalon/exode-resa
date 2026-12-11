@@ -1,6 +1,7 @@
 // Mode hors ligne partagé par les deux écrans.
 // - conserve le dernier état connu de la base sur l'appareil (localStorage)
-// - affiche « Pas de connexion » dès que le réseau ou Firebase tombe
+// - met les actions en file d'attente et les rejoue à la reconnexion
+// - affiche l'état de connexion dans le bandeau
 import { ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 const PREFIXE = 'exode-cache:';
@@ -24,29 +25,79 @@ export function ecrireCache(cle, valeur) {
   }
 }
 
+/* --- File d'attente des actions faites hors ligne --- */
+
+export function lireFileAttente() {
+  const ops = lireCache('file-attente', []);
+  return Array.isArray(ops) ? ops : [];
+}
+
+export function ajouterOperation(op) {
+  const ops = lireFileAttente();
+  ops.push({
+    ...op,
+    id: Date.now() + '-' + Math.random().toString(36).slice(2, 8),
+    date: Date.now()
+  });
+  ecrireCache('file-attente', ops);
+  return ops.length;
+}
+
+export function retirerOperation(id) {
+  const ops = lireFileAttente().filter((op) => op.id !== id);
+  ecrireCache('file-attente', ops);
+  return ops.length;
+}
+
+export function nombreEnAttente() {
+  return lireFileAttente().length;
+}
+
+/* --- État de connexion et bandeau --- */
+
 let connecte = navigator.onLine;
 let timerBandeau = null;
 
-function afficherBandeau(visible) {
+export function estConnecte() {
+  return connecte;
+}
+
+function texteBandeau() {
+  const n = nombreEnAttente();
+  if (!connecte) {
+    return n > 0
+      ? 'Pas de connexion — ' + n + (n > 1 ? ' actions en attente' : ' action en attente')
+      : 'Pas de connexion';
+  }
+  if (n > 0) {
+    return 'Synchronisation de ' + n + (n > 1 ? ' actions…' : ' action…');
+  }
+  return '';
+}
+
+export function majBandeau() {
+  const texte = texteBandeau();
   const el = document.getElementById('offline-banner');
   if (el) {
-    el.hidden = !visible;
-    el.textContent = visible ? 'Pas de connexion' : '';
+    el.hidden = !texte;
+    el.textContent = texte;
   }
-  document.documentElement.classList.toggle('hors-ligne', visible);
+  document.documentElement.classList.toggle('hors-ligne', Boolean(texte));
 }
 
 function planifierBandeau() {
   clearTimeout(timerBandeau);
   if (connecte) {
-    afficherBandeau(false);
+    majBandeau();
     return;
   }
   // Petit délai pour éviter un clignotement au démarrage
-  timerBandeau = setTimeout(() => afficherBandeau(true), 2000);
+  timerBandeau = setTimeout(majBandeau, 2000);
 }
 
-export function initEtatConnexion(db) {
+export function initEtatConnexion(db, options = {}) {
+  let etaitConnecte = connecte;
+
   const surReseau = () => {
     connecte = navigator.onLine;
     planifierBandeau();
@@ -56,8 +107,14 @@ export function initEtatConnexion(db) {
 
   try {
     onValue(ref(db, '.info/connected'), (snap) => {
-      connecte = snap.val() === true;
+      const maintenant = snap.val() === true;
+      const reconnexion = maintenant && !etaitConnecte;
+      connecte = maintenant;
+      etaitConnecte = maintenant;
       planifierBandeau();
+      if (reconnexion && typeof options.surConnexion === 'function') {
+        options.surConnexion();
+      }
     }, () => {
       connecte = navigator.onLine;
       planifierBandeau();

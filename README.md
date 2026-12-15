@@ -16,7 +16,7 @@ Application web **statique** (HTML/CSS/JS, sans build) utilisée pendant le pèl
 |---|---|
 | Type | Site statique, aucun framework, aucun bundler, aucune dépendance npm |
 | Scripts | Modules ES natifs (`<script type="module">`), imports Firebase par URL |
-| Base de données | Firebase Realtime Database, projet `exode-a336b`, région `europe-west1` |
+| Base de données | Firebase Realtime Database, projet `<mon-projet>`, région `europe-west1` |
 | SDK | Firebase JS `10.8.0` depuis `https://www.gstatic.com/firebasejs/10.8.0/` |
 | Polices | Google Fonts : `Plus Jakarta Sans` (interface) et `Instrument Serif` (accents) |
 | PWA | Deux manifestes + service worker `sw.js` (cache `exode-resa-v2`) |

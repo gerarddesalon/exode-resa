@@ -1,3 +1,4 @@
+// Redeploiement Netlify - 15 decembre 2026 : relance du deploiement de la file d'attente hors ligne
 // Mode hors ligne partagé par les deux écrans.
 // - conserve le dernier état connu de la base sur l'appareil (localStorage)
 // - met les actions en file d'attente et les rejoue à la reconnexion

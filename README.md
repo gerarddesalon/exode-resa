@@ -112,7 +112,7 @@ Messages de bandeau par défaut :
 
 ## 9. Points de vigilance
 
-1. **Règles Firebase absentes du dépôt** : la protection réelle des lectures/écritures dépend des règles Realtime Database, à gérer dans la console Firebase.
+1. **Règles Firebase** : la version de référence est `database.rules.json` ; la protection réelle dépend de ce qui est publié dans la console Firebase.
 2. **Code d'agent** : `auth_check/{code}` sert de test d'écriture ; les entrées ne sont jamais supprimées et aucun écran ne gère la révocation d'un code.
 3. **Injection HTML** : dans `dashboard.js`, `num` est inséré dans `card.innerHTML` sans échappement ; le champ n'est validé que comme « non vide ».
 4. **Écrasement** : `set()` sur `commandes/{num}` remplace l'objet entier ; un numéro existant écrase la commande précédente. Pas d'historique ni de fusion.
@@ -130,3 +130,10 @@ Messages de bandeau par défaut :
 ## 11. Hors périmètre du dépôt
 
 Règles Firebase, comptes ou codes d'agents autorisés, procédure de déploiement, tests, historique des commandes, gestion des stocks et du catalogue produits.
+
+## 12. Protection de la base (App Check)
+
+- App Check est initialisé dans `appcheck.js`, importé par `dashboard.js` et `ecran.js` : aucun agent ni visiteur n'a besoin de se connecter.
+- Tant que `RECAPTCHA_SITE_KEY` est vide dans `appcheck.js`, App Check reste inactif et le site se comporte comme avant.
+- Mise en route : créer une clé de site reCAPTCHA Enterprise dans App Check, la coller dans `appcheck.js`, publier les règles de `database.rules.json`, puis activer l'application d'App Check sur Realtime Database.
+- Les règles de `database.rules.json` n'exigent aucune authentification : lectures publiques, écritures autorisées mais validées (état connu, horodatage numérique, bandeau borné). Une suppression de commande reste possible.

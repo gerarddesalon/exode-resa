@@ -6,7 +6,8 @@ import { lireCache, ecrireCache, initEtatConnexion } from "./offline.js";
 const firebaseConfig = {
   apiKey: "AIzaSyD6MboEuGyk6DkPPdDVMfQReIs7VRPJ6eE",
   databaseURL: "https://exode-a336b-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "exode-a336b"
+  projectId: "exode-a336b",
+  appId: "1:591368760991:web:1d9df63176848adef6fcaa"
 };
 
 const app = initializeApp(firebaseConfig);

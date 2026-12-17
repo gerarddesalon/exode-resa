@@ -1,5 +1,6 @@
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
 import { getDatabase, ref, onValue } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
+import { activerAppCheck } from "./appcheck.js";
 import { lireCache, ecrireCache, initEtatConnexion } from "./offline.js";
 
 const firebaseConfig = {
@@ -9,6 +10,7 @@ const firebaseConfig = {
 };
 
 const app = initializeApp(firebaseConfig);
+activerAppCheck(app);
 const db = getDatabase(app);
 const commandesRef = ref(db, 'commandes');
 const configRef = ref(db, 'config/tempsParCommande');

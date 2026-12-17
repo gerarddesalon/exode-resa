@@ -1,4 +1,4 @@
-const CACHE_NAME = 'exode-resa-v4';
+const CACHE_NAME = 'exode-resa-v5';
 const APP_SHELL = [
   './',
   './index.html',

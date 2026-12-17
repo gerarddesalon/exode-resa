@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "commandes": {
+      ".read": true,
+      ".write": true,
+      "$num": {
+        ".validate": "!newData.exists() || (newData.hasChildren(['etat','updatedAt']) && newData.child('etat').isString() && (newData.child('etat').val() === 'Non traitée' || newData.child('etat').val() === 'En préparation' || newData.child('etat').val() === 'Prête') && newData.child('updatedAt').isNumber() && newData.child('updatedAt').val() > 0 && newData.child('etat').val().length <= 20)"
+      }
+    },
+    "config": {
+      ".read": true,
+      "tempsParCommande": {
+        ".write": true,
+        ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 120"
+      },
+      "bandeau": {
+        ".write": true,
+        ".validate": "!newData.exists() || (newData.hasChildren(['actif','texte']) && newData.child('actif').isBoolean() && newData.child('texte').isString() && newData.child('texte').val().length <= 200)"
+      }
+    },
+    "auth_check": {
+      ".read": false,
+      "$code": {
+        ".write": true,
+        ".validate": "newData.isNumber()"
+      }
+    }
+  }
+}

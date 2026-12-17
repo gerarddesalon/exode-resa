@@ -16,7 +16,7 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from "https://www.gst
  * Tant que la clé est vide, App Check reste inactif : le site fonctionne
  * exactement comme avant, sans aucune erreur.
  */
-export const RECAPTCHA_SITE_KEY = "6Lfb-kkuAAAAAD9T6T6Rr26PSzT5W_5COYGrWa8t";
+export const RECAPTCHA_SITE_KEY = "6Lfb-kkuAAAAAE3NgjkHLtuKio5lsUNib6JHZyu3";
 
 export function activerAppCheck(app) {
   if (!RECAPTCHA_SITE_KEY) {

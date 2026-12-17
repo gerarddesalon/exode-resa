@@ -1,9 +1,10 @@
-const CACHE_NAME = 'exode-resa-v3';
+const CACHE_NAME = 'exode-resa-v4';
 const APP_SHELL = [
   './',
   './index.html',
   './dashboard.html',
   './ecran.js',
+  './appcheck.js',
   './dashboard.js',
   './offline.js',
   './manifest.webmanifest',
